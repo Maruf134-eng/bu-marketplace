@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BU Marketplace</title>
+<style>
+:root{--navy:#12294f;--blue:#2259a8;--bg:#f2f5fb;--card:#fff;--line:#dce6f4;--soft:#eaf2fc;--mut:#6b7a90}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--navy)}
+button,input,select{font:inherit}
+.top{background:#fff;padding:16px 20px 18px;box-shadow:0 2px 10px #0000000d;position:sticky;top:0;z-index:5}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.brand{font-size:26px;font-weight:800;color:var(--navy);cursor:pointer;line-height:1.1}.brand b{color:var(--blue)}
+.pill{background:var(--soft);border:0;border-radius:14px;padding:12px 16px;font-weight:700;color:var(--navy);cursor:pointer;white-space:nowrap}
+.search{display:flex;margin-top:16px}
+.search input{flex:1;min-width:0;border:2px solid var(--line);border-right:0;border-radius:14px 0 0 14px;padding:14px 16px;outline:0}
+.search button{background:var(--blue);color:#fff;border:0;border-radius:0 14px 14px 0;padding:0 24px;font-weight:700;cursor:pointer}
+main{max-width:1000px;margin:0 auto;padding:16px 20px 60px}
+.hero{background:linear-gradient(120deg,#12294f 0%,#2259a8 65%,#6b9fd8 100%);color:#fff;border-radius:26px;padding:34px 28px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hero h1{margin:0 0 14px;font-size:34px;line-height:1.25}.hero p{margin:0}.hero .em{font-size:64px;line-height:1.1;text-align:center}
+h2{font-size:28px;margin:30px 0 12px}.sub{color:var(--mut);margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:12px}
+.chip{background:#fff;border:2px solid var(--line);border-radius:30px;padding:12px 24px;font-size:17px;cursor:pointer;color:var(--navy)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px}
+.pc{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.pc .img{background:var(--soft);font-size:58px;height:125px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pc .img img{width:100%;height:100%;object-fit:cover}
+.slider{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.slider::-webkit-scrollbar{display:none}
+.slider .pc{flex:0 0 172px;scroll-snap-align:start}
+.ar{width:38px;height:38px;border-radius:50%;border:0;background:var(--soft);color:var(--navy);font-size:20px;font-weight:800;cursor:pointer}
+.flt{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.flt label{display:flex;flex-direction:column;font-size:13px;font-weight:600;gap:4px}
+.flt select,.flt input[type=number]{border:2px solid var(--line);border-radius:10px;padding:9px;width:130px;background:#fff}
+.pc .b{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pc .n{font-weight:700}.pc .p{color:var(--blue);font-weight:800;font-size:18px}.pc small{color:var(--mut)}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer}
+.btn.sec{background:var(--soft);color:var(--navy)}.btn.red{background:#c0392b}.btn.sm{padding:6px 10px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.5}
+.box{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:16px}
+.f{display:flex;flex-direction:column;gap:12px}
+.f label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:14px}
+.f input,.f select{border:2px solid var(--line);border-radius:12px;padding:12px;outline:0;background:#fff}
+.f input:focus,.f select:focus{border-color:var(--blue)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.wrap{overflow-x:auto}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tag{display:inline-block;background:var(--soft);border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700}
+.mask{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal{background:#fff;border-radius:22px;padding:22px;max-width:480px;width:100%;max-height:90vh;overflow:auto}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 20px;border-radius:12px;z-index:30}
+.err{color:#c0392b;font-weight:600;font-size:14px}.mut{color:var(--mut)}
+@media(max-width:520px){.hero h1{font-size:28px}.hero .em{font-size:48px}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="row">
+    <div class="brand" onclick="go('shop')">BU <b>Marketplace</b></div>
+    <div class="row" style="gap:8px"><button class="pill" onclick="go('cart')" id="cartBtn"></button><span id="authBtns"></span></div>
+  </div>
+  <div class="search" id="searchBar"><input id="q" placeholder="প্রোডাক্ট খুঁজুন..." oninput="S.q=this.value;renderShop(true)"><button onclick="renderShop(true)">Search</button></div>
+</div>
+<main id="app"></main>
+
+<script>
+/* ===== Helpers ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hash(s){s='bu:'+s;let a=0xdeadbeef^s.length,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const tk=n=>'৳'+Number(n).toLocaleString('en-IN');
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+function modal(html){closeModal();const m=document.createElement('div');m.className='mask';m.id='modal';m.onclick=e=>{if(e.target===m)closeModal()};m.innerHTML='<div class="modal">'+html+'</div>';document.body.appendChild(m)}
+function closeModal(){$('#modal')?.remove()}
+
+/* ===== Data ===== */
+const ROLES={admin:'Main Admin',subadmin:'Sub Admin',manager:'Manager',finance:'Accounts',staff:'Staff',storeman:'Storeman',support:'Customer Care',delivery:'Delivery Man',supplier:'Supplier',customer:'Customer'};
+const CATS=['Electronics','Accessories','Fashion','Beauty','Home & Living'];
+const STATUS=['Pending','Confirmed','Out for delivery','Delivered','Cancelled'];
+function seed(){return{
+ users:[{id:'u_admin',name:'Main Admin',username:'admin',pass:hash('Admin@BU2026'),role:'admin',salary:0,area:'',phone:''}],
+ products:[
+  {id:'p1',name:'Wireless Earbuds',cat:'Electronics',price:1200,stock:25,emoji:'🎧'},
+  {id:'p2',name:'Power Bank 10000mAh',cat:'Electronics',price:1500,stock:18,emoji:'🔋'},
+  {id:'p3',name:'Phone Case',cat:'Accessories',price:250,stock:60,emoji:'📱'},
+  {id:'p4',name:'Backpack',cat:'Accessories',price:950,stock:20,emoji:'🎒'},
+  {id:'p5',name:'Cotton T-Shirt',cat:'Fashion',price:450,stock:40,emoji:'👕'},
+  {id:'p6',name:'Sneakers',cat:'Fashion',price:2200,stock:12,emoji:'👟'},
+  {id:'p7',name:'Face Cream',cat:'Beauty',price:380,stock:30,emoji:'🧴'},
+  {id:'p8',name:'Table Lamp',cat:'Home & Living',price:700,stock:15,emoji:'💡'}],
+ orders:[]}}
+let DB=JSON.parse(localStorage.getItem('bu_db')||'null')||seed();
+const MORE=[{id:'p9',name:'Bluetooth Speaker',cat:'Electronics',price:1800,stock:14,emoji:'🔊'},
+ {id:'p10',name:'Smart Watch',cat:'Electronics',price:2500,stock:10,emoji:'⌚'},
+ {id:'p11',name:'USB Fast Charger',cat:'Electronics',price:650,stock:40,emoji:'🔌'},
+ {id:'p12',name:'Wireless Mouse',cat:'Electronics',price:550,stock:35,emoji:'🖱️'},
+ {id:'p13',name:'Mini Keyboard',cat:'Electronics',price:900,stock:22,emoji:'⌨️'},
+ {id:'p14',name:'HD Webcam',cat:'Electronics',price:1400,stock:12,emoji:'📷'},
+ {id:'p15',name:'Laptop Stand',cat:'Electronics',price:850,stock:18,emoji:'💻'},
+ {id:'p16',name:'Wrist Watch',cat:'Accessories',price:1100,stock:20,emoji:'⌚'},
+ {id:'p17',name:'Sunglasses',cat:'Accessories',price:600,stock:30,emoji:'🕶️'},
+ {id:'p18',name:'Leather Wallet',cat:'Accessories',price:450,stock:35,emoji:'👝'},
+ {id:'p19',name:'Water Bottle',cat:'Accessories',price:350,stock:50,emoji:'🍶'},
+ {id:'p20',name:'Umbrella',cat:'Accessories',price:400,stock:40,emoji:'☂️'},
+ {id:'p21',name:'Baseball Cap',cat:'Accessories',price:300,stock:45,emoji:'🧢'},
+ {id:'p22',name:'Key Holder',cat:'Accessories',price:120,stock:80,emoji:'🔑'},
+ {id:'p23',name:'Denim Jeans',cat:'Fashion',price:1500,stock:25,emoji:'👖'},
+ {id:'p24',name:'Panjabi',cat:'Fashion',price:1800,stock:15,emoji:'👘'},
+ {id:'p25',name:'Hoodie',cat:'Fashion',price:1300,stock:20,emoji:'🧥'},
+ {id:'p26',name:'Women Kurti',cat:'Fashion',price:1200,stock:22,emoji:'👗'},
+ {id:'p27',name:'Formal Shirt',cat:'Fashion',price:950,stock:28,emoji:'👔'},
+ {id:'p28',name:'Saree',cat:'Fashion',price:2500,stock:10,emoji:'👚'},
+ {id:'p29',name:'Socks (3 pair)',cat:'Fashion',price:150,stock:70,emoji:'🧦'},
+ {id:'p30',name:'Lipstick',cat:'Beauty',price:450,stock:40,emoji:'💄'},
+ {id:'p31',name:'Perfume',cat:'Beauty',price:1200,stock:16,emoji:'🌸'},
+ {id:'p32',name:'Sunscreen SPF50',cat:'Beauty',price:520,stock:30,emoji:'☀️'},
+ {id:'p33',name:'Hair Oil',cat:'Beauty',price:280,stock:45,emoji:'🌿'},
+ {id:'p34',name:'Nail Polish',cat:'Beauty',price:220,stock:50,emoji:'💅'},
+ {id:'p35',name:'Face Wash',cat:'Beauty',price:320,stock:45,emoji:'🧼'},
+ {id:'p36',name:'Compact Mirror',cat:'Beauty',price:250,stock:35,emoji:'🔍'},
+ {id:'p37',name:'Bedsheet Set',cat:'Home & Living',price:1400,stock:14,emoji:'🛏️'},
+ {id:'p38',name:'Wall Clock',cat:'Home & Living',price:600,stock:20,emoji:'🕰️'},
+ {id:'p39',name:'Cooking Pot',cat:'Home & Living',price:1100,stock:18,emoji:'🍲'},
+ {id:'p40',name:'Electric Kettle',cat:'Home & Living',price:1300,stock:12,emoji:'☕'},
+ {id:'p41',name:'Cushion Cover',cat:'Home & Living',price:450,stock:30,emoji:'🛋️'},
+ {id:'p42',name:'Plant Pot',cat:'Home & Living',price:350,stock:25,emoji:'🌱'},
+ {id:'p43',name:'Dinner Set',cat:'Home & Living',price:2200,stock:8,emoji:'🍽️'}];
+const MORE2=[{id:'p44',name:'Gaming Headset',cat:'Electronics',price:2200,stock:10,emoji:'🎧'},
+ {id:'p45',name:'Selfie Stick',cat:'Electronics',price:400,stock:40,emoji:'🤳'},
+ {id:'p46',name:'Memory Card 32GB',cat:'Electronics',price:550,stock:50,emoji:'💾'},
+ {id:'p47',name:'Smart LED Bulb',cat:'Electronics',price:480,stock:45,emoji:'💡'},
+ {id:'p48',name:'Portable Fan',cat:'Electronics',price:650,stock:30,emoji:'🌀'},
+ {id:'p49',name:'Bluetooth Tracker',cat:'Electronics',price:750,stock:25,emoji:'📍'},
+ {id:'p50',name:'Tote Bag',cat:'Accessories',price:520,stock:30,emoji:'👜'},
+ {id:'p51',name:'Winter Scarf',cat:'Accessories',price:380,stock:35,emoji:'🧣'},
+ {id:'p52',name:'Gloves',cat:'Accessories',price:320,stock:40,emoji:'🧤'},
+ {id:'p53',name:'Ring Set',cat:'Accessories',price:700,stock:20,emoji:'💍'},
+ {id:'p54',name:'Laptop Sleeve',cat:'Accessories',price:750,stock:25,emoji:'💼'},
+ {id:'p55',name:'Hair Clip Set',cat:'Accessories',price:180,stock:60,emoji:'🎀'},
+ {id:'p56',name:'Polo Shirt',cat:'Fashion',price:750,stock:30,emoji:'👕'},
+ {id:'p57',name:'Sandals',cat:'Fashion',price:800,stock:28,emoji:'👡'},
+ {id:'p58',name:'Winter Jacket',cat:'Fashion',price:2800,stock:10,emoji:'🧥'},
+ {id:'p59',name:'Formal Shoes',cat:'Fashion',price:2400,stock:12,emoji:'👞'},
+ {id:'p60',name:'Sports Shorts',cat:'Fashion',price:450,stock:35,emoji:'👖'},
+ {id:'p61',name:'Hijab',cat:'Fashion',price:600,stock:30,emoji:'🧕'},
+ {id:'p62',name:'Body Lotion',cat:'Beauty',price:420,stock:35,emoji:'🧴'},
+ {id:'p63',name:'Face Mask Pack',cat:'Beauty',price:150,stock:70,emoji:'😷'},
+ {id:'p64',name:'Eyeliner',cat:'Beauty',price:250,stock:40,emoji:'🖊️'},
+ {id:'p65',name:'Hair Dryer',cat:'Beauty',price:1500,stock:12,emoji:'💨'},
+ {id:'p66',name:'Toothbrush Set',cat:'Beauty',price:180,stock:60,emoji:'🧼'},
+ {id:'p67',name:'Razor Kit',cat:'Beauty',price:350,stock:30,emoji:'✂️'},
+ {id:'p68',name:'Rice Cooker',cat:'Home & Living',price:2800,stock:9,emoji:'🍚'},
+ {id:'p69',name:'Soft Pillow',cat:'Home & Living',price:650,stock:25,emoji:'🛌'},
+ {id:'p70',name:'Window Curtain',cat:'Home & Living',price:1200,stock:15,emoji:'🖼️'},
+ {id:'p71',name:'Storage Box',cat:'Home & Living',price:500,stock:30,emoji:'📦'},
+ {id:'p72',name:'Broom Set',cat:'Home & Living',price:300,stock:35,emoji:'🧹'},
+ {id:'p73',name:'Coffee Mug Set',cat:'Home & Living',price:480,stock:30,emoji:'☕'}];
+if((DB.ver||1)<3){[...MORE,...MORE2].forEach(m=>{if(!DB.products.some(x=>x.id===m.id))DB.products.push(m)});DB.ver=3;localStorage.setItem('bu_db',JSON.stringify(DB))}
+DB.tasks=DB.tasks||[];DB.notifs=DB.notifs||[];DB.tickets=DB.tickets||[];
+const save=()=>localStorage.setItem('bu_db',JSON.stringify(DB));
+let cart=JSON.parse(localStorage.getItem('bu_cart')||'[]');
+const saveCart=()=>{localStorage.setItem('bu_cart',JSON.stringify(cart));updCart()};
+let me=DB.users.find(u=>u.id===localStorage.getItem('bu_sess'))||null;
+const S={view:'shop',cat:'',q:'',tab:'',sort:'',min:'',max:'',inst:false};
+
+/* ===== Shell ===== */
+function updCart(){$('#cartBtn').textContent='🛒 Cart '+cart.reduce((a,c)=>a+c.qty,0)}
+function updAuth(){const n=me&&me.role!=='customer'?DB.notifs.filter(x=>x.to===me.id&&!x.read).length:0;
+ $('#authBtns').innerHTML=me?(me.role!=='customer'?`<button class="pill" style="padding:12px" onclick="openAlerts()">🔔 ${n}</button> `:'')+`<button class="pill" onclick="go('dash')">${esc(me.name.split(' ')[0])}</button>`:`<button class="pill" onclick="go('login')">Login</button>`}
+function openAlerts(){S.view='dash';S.tab='alerts';render()}
+function go(v){S.view=v;S.tab='';render();scrollTo(0,0)}
+function render(){updCart();updAuth();$('#searchBar').style.display=S.view==='shop'?'flex':'none';
+ ({shop:renderShop,cart:renderCart,login:renderLogin,dash:renderDash,done:renderDone,help:renderHelp})[S.view]()}
+
+/* ===== Shop ===== */
+function renderShop(partial){
+ if(partial===true&&$('#plist')){return showList()}
+ $('#app').innerHTML=`<div class="hero"><div><h1>Welcome to BU Marketplace</h1><p>আপনার পছন্দের পণ্য কিনুন সহজেই।</p></div><div class="em">🛍️<br>📦</div></div>
+ <h2>Shop by category</h2><div class="chips" id="chips"></div>
+ <div class="box flt" style="margin-top:18px">
+  <label>Sort<select onchange="S.sort=this.value;showList()"><option value="">Default</option><option value="lo">Price: Low → High</option><option value="hi">Price: High → Low</option><option value="az">Name A–Z</option></select></label>
+  <label>Min ৳<input type="number" min="0" placeholder="0" oninput="S.min=this.value;showList()"></label>
+  <label>Max ৳<input type="number" min="0" placeholder="Any" oninput="S.max=this.value;showList()"></label>
+  <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" onchange="S.inst=this.checked;showList()"> In stock only</label>
+  <button class="btn sec sm" onclick="S.sort='';S.min='';S.max='';S.inst=false;S.cat='';S.q='';renderShop()">Reset</button></div>
+ <h2>All Products</h2><p class="sub">আপনার পছন্দের পণ্য বেছে নিন</p><div id="plist"></div><div class="box" style="margin-top:24px"><b>সাহায্য লাগবে?</b><p class="mut" style="margin:6px 0 12px">অর্ডার বা পণ্য নিয়ে সমস্যা হলে Customer Care-এ মেসেজ করুন।</p><button class="btn" onclick="go('help')">💬 Help Center</button></div>`;
+ showList()}
+function pimg(p){return p.img?`<img src="${p.img}" alt="${esc(p.name)}">`:esc(p.emoji||'📦')}
+function pcard(p){return `<div class="pc"><div class="img">${pimg(p)}</div><div class="b"><div class="n">${esc(p.name)}</div><small>${esc(p.cat)}</small><div class="p">${tk(p.price)}</div><button class="btn" ${p.stock<1?'disabled':''} onclick="addCart('${p.id}')">${p.stock<1?'Stock নেই':'Add to cart'}</button></div></div>`}
+function slide(b,d){b.closest('.sec').querySelector('.slider').scrollBy({left:d*340,behavior:'smooth'})}
+function showList(){
+ const cats=[['', 'সব পণ্য'],...CATS.map(c=>[c,c])];
+ $('#chips').innerHTML=cats.map(([v,l])=>`<button class="chip ${S.cat===v?'on':''}" onclick="S.cat='${v.replace(/'/g,"\\'")}';showList()">${l}</button>`).join('');
+ const q=(S.q||'').trim().toLowerCase(),mn=+S.min||0,mx=+S.max||Infinity;
+ let ps=DB.products.filter(p=>(!S.cat||p.cat===S.cat)&&(!q||p.name.toLowerCase().includes(q))&&p.price>=mn&&p.price<=mx&&(!S.inst||p.stock>0));
+ const cmp={lo:(a,b)=>a.price-b.price,hi:(a,b)=>b.price-a.price,az:(a,b)=>a.name.localeCompare(b.name)}[S.sort];if(cmp)ps=ps.slice().sort(cmp);
+ const secs=CATS.map(c=>[c,ps.filter(p=>p.cat===c)]).filter(x=>x[1].length);
+ $('#plist').innerHTML=`<p class="sub">${ps.length} টি পণ্য পাওয়া গেছে — slide করে দেখুন ↔</p>`+(secs.map(([c,l])=>`<div class="sec"><div class="row" style="margin:14px 0 6px"><h3 style="margin:0">${esc(c)} <small class="mut">(${l.length})</small></h3><span><button class="ar" onclick="slide(this,-1)">‹</button> <button class="ar" onclick="slide(this,1)">›</button></span></div><div class="slider">${l.map(pcard).join('')}</div></div>`).join('')||'<p class="mut">কোনো পণ্য পাওয়া যায়নি।</p>')}
+function addCart(id){const p=DB.products.find(x=>x.id===id);const c=cart.find(x=>x.id===id);
+ if(c){if(c.qty<p.stock)c.qty++;else return toast('আর stock নেই')}else cart.push({id,qty:1});saveCart();toast('Cart-এ যোগ হয়েছে')}
+
+/* ===== Cart & guest checkout ===== */
+function cartTotal(){return cart.reduce((a,c)=>{const p=DB.products.find(x=>x.id===c.id);return a+(p?p.price*c.qty:0)},0)}
+function renderCart(){
+ if(!cart.length){$('#app').innerHTML='<div class="box"><h2 style="margin-top:0">Cart খালি</h2><button class="btn" onclick="go(\'shop\')">কেনাকাটা করুন</button></div>';return}
+ const areas=[...new Set(DB.users.filter(u=>u.role==='delivery'&&u.area).map(u=>u.area))];
+ $('#app').innerHTML=`<h2 style="margin-top:8px">Your Cart</h2><div class="box wrap"><table>${cart.map(c=>{const p=DB.products.find(x=>x.id===c.id);return`<tr><td>${esc(p.emoji)} ${esc(p.name)}</td><td>${tk(p.price)}</td>
+ <td><button class="btn sm sec" onclick="qty('${c.id}',-1)">−</button> ${c.qty} <button class="btn sm sec" onclick="qty('${c.id}',1)">+</button></td><td>${tk(p.price*c.qty)}</td></tr>`}).join('')}
+ <tr><td colspan="3"><b>Total</b></td><td><b>${tk(cartTotal())}</b></td></tr></table></div>
+ <div class="box"><h3 style="margin-top:0">Order information ${me?'':'<span class="mut" style="font-weight:400;font-size:14px">(Login ছাড়াই অর্ডার করা যাবে)</span>'}</h3>
+ <form class="f" onsubmit="placeOrder(event)">
+ <label>নাম<input name="name" required value="${esc(me?.name||'')}"></label>
+ <label>মোবাইল নম্বর<input name="phone" required inputmode="tel" pattern="[0-9+\\- ]{10,15}" value="${esc(me?.phone||'')}"></label>
+ <label>এলাকা<input name="area" required list="areas" placeholder="যেমন: Barishal Sadar"><datalist id="areas">${areas.map(a=>`<option value="${esc(a)}">`).join('')}</datalist></label>
+ <label>পুরো ঠিকানা<input name="address" required></label>
+ <button class="btn" style="padding:14px">Place order (Cash on delivery)</button></form></div>`}
+function qty(id,d){const c=cart.find(x=>x.id===id),p=DB.products.find(x=>x.id===id);c.qty+=d;if(c.qty>p.stock)c.qty=p.stock;if(c.qty<1)cart=cart.filter(x=>x!==c);saveCart();renderCart()}
+function placeOrder(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+ const items=cart.map(c=>{const p=DB.products.find(x=>x.id===c.id);p.stock-=c.qty;return{id:p.id,name:p.name,price:p.price,qty:c.qty,supplier:p.supplier||''}});
+ const dm=DB.users.find(u=>u.role==='delivery'&&u.area.trim().toLowerCase()===f.area.trim().toLowerCase());
+ const o={id:'BU'+Date.now().toString().slice(-7),customerId:me?.id||'',name:f.name,phone:f.phone,area:f.area,address:f.address,items,total:cartTotal(),status:'Pending',deliveryId:'',date:new Date().toISOString(),log:[{t:new Date().toISOString(),by:f.name,text:'Order placed by customer (Cash on delivery)'}]};
+ DB.orders.unshift(o);notify(byRole('admin','manager','staff','subadmin'),'🆕 New order #'+o.id+' — '+o.name+', '+o.area+' ('+tk(o.total)+')');save();cart=[];saveCart();S.last=o;go('done')}
+function renderDone(){const o=S.last;$('#app').innerHTML=`<div class="box" style="text-align:center"><div style="font-size:60px">✅</div><h2 style="margin-top:0">অর্ডার সম্পন্ন!</h2><p>Order ID: <b>${o.id}</b><br>Total: <b>${tk(o.total)}</b></p><p class="mut">আমরা শীঘ্রই আপনার সাথে যোগাযোগ করব।</p><button class="btn" onclick="go('shop')">আরও কিনুন</button></div>`}
+
+/* ===== Auth ===== */
+function renderLogin(){
+ $('#app').innerHTML=`<div class="box" style="max-width:440px;margin:20px auto"><h2 style="margin-top:0" id="lt">Login</h2>
+ <form class="f" id="lf" onsubmit="doLogin(event)"><label>Username<input name="u" required autocomplete="username"></label><label>Password<input name="p" type="password" required autocomplete="current-password"></label><div class="err" id="le"></div><button class="btn" style="padding:14px">Login</button></form>
+ <p class="mut" style="text-align:center">Customer account নেই? <a href="#" onclick="regForm();return false">Account তৈরি করুন</a></p>
+ <p class="mut" style="font-size:13px;text-align:center">Staff, Delivery, Supplier, Manager, Finance — Admin-এর দেওয়া username/password দিয়ে login করুন।</p></div>`}
+function doLogin(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+ const u=DB.users.find(x=>x.username.toLowerCase()===f.u.trim().toLowerCase()&&x.pass===hash(f.p));
+ if(!u)return $('#le').textContent='Username বা password ভুল';
+ me=u;localStorage.setItem('bu_sess',u.id);go('dash')}
+function regForm(){$('#lt').textContent='Create account';$('#lf').outerHTML=`<form class="f" onsubmit="doReg(event)"><label>নাম<input name="name" required></label><label>মোবাইল<input name="phone" required></label><label>Username<input name="u" required></label><label>Password (কমপক্ষে ৬ অক্ষর)<input name="p" type="password" minlength="6" required></label><div class="err" id="le"></div><button class="btn" style="padding:14px">Create account</button></form>`}
+function doReg(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+ if(DB.users.some(x=>x.username.toLowerCase()===f.u.trim().toLowerCase()))return $('#le').textContent='এই username আগেই নেওয়া হয়েছে';
+ const u={id:uid(),name:f.name,username:f.u.trim(),pass:hash(f.p),role:'customer',salary:0,area:'',phone:f.phone};
+ DB.users.push(u);save();me=u;localStorage.setItem('bu_sess',u.id);go('dash')}
+function logout(){me=null;localStorage.removeItem('bu_sess');go('shop')}
+
+/* ===== Dashboard ===== */
+const TABS0={admin:['overview','orders','products','users','tasks','finance','account'],subadmin:['orders','products','tasks','account'],manager:['orders','products','tasks','account'],staff:['orders','tasks','account'],finance:['finance','orders','tasks','account'],delivery:['orders','tasks','account'],supplier:['products','tasks','account'],customer:['orders','account']};
+const TABS={admin:['overview','orders','payments','products','users','tasks','support','finance','alerts','account'],subadmin:['orders','products','support','tasks','alerts','account'],manager:['overview','orders','payments','products','support','tasks','alerts','account'],staff:['orders','support','tasks','alerts','account'],storeman:['orders','products','tasks','alerts','account'],support:['support','orders','tasks','alerts','account'],finance:['payments','finance','orders','tasks','alerts','account'],delivery:['orders','tasks','alerts','account'],supplier:['products','tasks','alerts','account'],customer:['orders','support','account']};
+const TL={payments:'Payments',support:'Support',alerts:'Alerts',overview:'Overview',tasks:'Tasks',orders:'Orders',products:'Products',users:'Users & Roles',finance:'Finance',account:'My account'};
+const canManageOrders=()=>['admin','subadmin','manager','staff'].includes(me.role);
+function renderDash(){
+ if(!me)return go('login');
+ const tabs=TABS[me.role];if(!tabs.includes(S.tab))S.tab=tabs[0];
+ $('#app').innerHTML=`<div class="row" style="margin:10px 0 16px"><div><h2 style="margin:0">${esc(me.name)}</h2><span class="tag">${ROLES[me.role]}${me.area?' · '+esc(me.area):''}</span></div><button class="btn sec" onclick="logout()">Logout</button></div>
+ <div class="tabs">${tabs.map(t=>`<button class="chip ${S.tab===t?'on':''}" style="padding:9px 18px;font-size:15px" onclick="S.tab='${t}';renderDash()">${TL[t]}</button>`).join('')}</div><div id="tab"></div>`;
+ ({payments:tPayments,support:tSupport,alerts:tAlerts,overview:tOverview,tasks:tTasks,orders:tOrders,products:tProducts,users:tUsers,finance:tFinance,account:tAccount})[S.tab]()}
+
+/* ===== Order workflow ===== */
+const PAY={collected:'Cash with delivery man',deposit_pending:'Deposit awaiting confirmation',deposited:'Deposited ✔'};
+const byRole=(...r)=>DB.users.filter(u=>r.includes(u.role));
+const uname=id=>DB.users.find(u=>u.id===id)?.name||'-';
+function notify(us,text){us.forEach(u=>DB.notifs.unshift({id:uid(),to:u.id,text,date:new Date().toISOString(),read:false}))}
+function logO(o,text){(o.log=o.log||[]).push({t:new Date().toISOString(),by:me?me.name:o.name,text})}
+function areaMatch(a,b){a=(a||'').trim().toLowerCase();b=(b||'').trim().toLowerCase();return !!a&&!!b&&(a===b||a.includes(b)||b.includes(a))}
+function dmTargets(o){const all=byRole('delivery'),m=all.filter(u=>areaMatch(o.area,u.area));return m.length?m:all}
+function eligible(o,u){if(o.deliveryId)return o.deliveryId===u.id;return['Approved','Packed'].includes(o.status)&&dmTargets(o).some(x=>x.id===u.id)}
+function tOrders(){
+ const r=me.role;let os=DB.orders;
+ if(r==='delivery')os=os.filter(o=>eligible(o,me));
+ else if(r==='customer')os=os.filter(o=>o.customerId===me.id);
+ else if(r==='storeman')os=os.filter(o=>['Approved','Packed'].includes(o.status));
+ const mgr=canManageOrders(),dms=byRole('delivery'),B=(a,id,l,c='')=>`<button class="btn sm ${c}" onclick="act('${id}','${a}')">${l}</button> `;
+ $('#tab').innerHTML=os.length?os.map(o=>{
+  const st=o.status,mine=o.deliveryId===me.id;let ac='';
+  if(mgr){if(st==='Pending')ac+=B('approve',o.id,'✔ Approve')+B('cancel',o.id,'Cancel','red');else if(!['Delivered','Cancelled'].includes(st))ac+=B('cancel',o.id,'Cancel','red')}
+  if(r==='storeman'&&st==='Approved')ac+=B('pack',o.id,'📦 Packed — ready for pickup');
+  if(r==='delivery'){if(!o.deliveryId)ac+=B('accept',o.id,'Accept delivery');
+   else if(mine){if(st==='Packed')ac+=B('pickup',o.id,'Picked up from store');else if(st==='Approved')ac+='<span class="mut">Store-এ pack হওয়ার অপেক্ষা</span>';else if(st==='Out for delivery')ac+=B('deliver',o.id,'Delivered & cash collected');else if(st==='Delivered'&&o.pay==='collected')ac+=B('deposit',o.id,'Deposit cash to office')}}
+  const asg=mgr&&!['Delivered','Cancelled'].includes(st)?`<select style="margin-top:8px;width:100%;padding:8px;border-radius:10px;border:2px solid var(--line)" onchange="setDM('${o.id}',this.value)"><option value="">Delivery man (auto/accept)</option>${dms.map(d=>`<option value="${d.id}" ${d.id===o.deliveryId?'selected':''}>${esc(d.name)} (${esc(d.area||'-')})</option>`).join('')}</select>`:'';
+  return `<div class="box"><div class="row"><b>#${o.id}</b><span><span class="tag">${st}</span> ${o.pay?`<span class="tag">${PAY[o.pay]}</span>`:''}</span></div>
+  <p style="margin:8px 0">${o.items.map(i=>`${esc(i.name)} ×${i.qty}`).join(', ')}<br><b>${tk(o.total)}</b> · ${new Date(o.date).toLocaleDateString()}</p>
+  ${r==='customer'?'':`<p class="mut" style="margin:4px 0">${esc(o.name)} · ${esc(o.phone)}<br>${esc(o.address)} (${esc(o.area)})${o.deliveryId?'<br>🚚 '+esc(uname(o.deliveryId)):''}</p>`}
+  ${asg}<div style="margin-top:10px">${ac}</div>
+  ${r==='customer'?'':`<details style="margin-top:8px"><summary class="mut">Process timeline</summary>${(o.log||[]).map(l=>`<div style="font-size:13px;margin:4px 0">${new Date(l.t).toLocaleString()} — <b>${esc(l.by)}</b>: ${esc(l.text)}</div>`).join('')}</details>`}</div>`}).join(''):'<div class="box mut">কোনো অর্ডার নেই।</div>'}
+function setDM(id,v){const o=DB.orders.find(x=>x.id===id);o.deliveryId=v;if(v){logO(o,'Delivery man assigned: '+uname(v));notify([DB.users.find(u=>u.id===v)],'🚚 Order #'+id+' আপনাকে assign করা হয়েছে ('+o.area+')')}save();toast('Updated')}
+function act(id,a){const o=DB.orders.find(x=>x.id===id);
+ if(a==='approve'){o.status='Approved';logO(o,'Approved');notify(dmTargets(o),'📦 Order #'+id+' approved — '+o.area+'. Accept করুন।');notify(byRole('storeman'),'Order #'+id+' approved — pack করুন')}
+ if(a==='cancel'){if(!confirm('Cancel this order?'))return;if(o.status!=='Cancelled')o.items.forEach(i=>{const p=DB.products.find(x=>x.id===i.id);if(p)p.stock+=i.qty});o.status='Cancelled';logO(o,'Cancelled')}
+ if(a==='pack'){o.status='Packed';o.packedBy=me.id;logO(o,'Packed, ready for pickup');notify(o.deliveryId?[DB.users.find(u=>u.id===o.deliveryId)]:dmTargets(o),'✅ Order #'+id+' packed — store থেকে নিন')}
+ if(a==='accept'){if(o.deliveryId&&o.deliveryId!==me.id)return toast('অন্য delivery man নিয়েছে');o.deliveryId=me.id;logO(o,'Accepted for delivery');notify(byRole('admin','manager'),'🚚 '+me.name+' accepted order #'+id)}
+ if(a==='pickup'){o.status='Out for delivery';logO(o,'Picked up from store, out for delivery')}
+ if(a==='deliver'){o.status='Delivered';o.pay='collected';logO(o,'Delivered. Cash '+tk(o.total)+' collected');notify(byRole('admin','manager','finance'),'💵 Order #'+id+' delivered, '+tk(o.total)+' collected by '+me.name)}
+ if(a==='deposit'){o.pay='deposit_pending';logO(o,'Cash deposit submitted');notify(byRole('admin','manager','finance'),'🏦 '+me.name+' deposited '+tk(o.total)+' (#'+id+') — confirm করুন')}
+ if(a==='confirm'){o.pay='deposited';o.depBy=me.id;logO(o,'Cash receipt confirmed')}
+ save();renderDash()}
+
+function tPayments(){
+ const os=DB.orders.filter(o=>o.pay),sum=p=>os.filter(o=>o.pay===p).reduce((a,o)=>a+o.total,0);
+ const card=(l,v)=>`<div class="box" style="margin:0"><div class="mut">${l}</div><h2 style="margin:4px 0">${tk(v)}</h2></div>`;
+ const out={};os.filter(o=>o.pay!=='deposited').forEach(o=>out[o.deliveryId]=(out[o.deliveryId]||0)+o.total);
+ $('#tab').innerHTML=`<div class="grid" style="margin-bottom:16px">${card('With delivery men',sum('collected'))}${card('Awaiting confirmation',sum('deposit_pending'))}${card('Confirmed deposits',sum('deposited'))}</div>
+ <div class="box"><b>Delivery man-wise unconfirmed cash</b>${Object.keys(out).map(k=>`<div class="row" style="margin-top:6px"><span>${esc(uname(k))}</span><b>${tk(out[k])}</b></div>`).join('')||'<p class="mut" style="margin:6px 0 0">কিছু নেই</p>'}</div>
+ <div class="box wrap"><table><tr><th>Order</th><th>Delivery</th><th>Amount</th><th>Status</th><th></th></tr>
+ ${os.map(o=>`<tr><td>#${o.id}<br><small class="mut">${esc(o.area)}</small></td><td>${esc(uname(o.deliveryId))}</td><td>${tk(o.total)}</td><td>${PAY[o.pay]}${o.depBy?'<br><small class="mut">by '+esc(uname(o.depBy))+'</small>':''}</td><td>${o.pay!=='deposited'?`<button class="btn sm" onclick="act('${o.id}','confirm')">Confirm received</button>`:''}</td></tr>`).join('')||'<tr><td class="mut">এখনো কোনো payment নেই</td></tr>'}</table></div>`}
+
+/* ===== Alerts ===== */
+function tAlerts(){
+ const ns=DB.notifs.filter(n=>n.to===me.id).slice(0,60);
+ $('#tab').innerHTML=ns.map(n=>`<div class="box" style="${n.read?'':'border-color:var(--blue);background:var(--soft)'}">${esc(n.text)}<br><small class="mut">${new Date(n.date).toLocaleString()}</small></div>`).join('')||'<div class="box mut">কোনো notification নেই।</div>';
+ ns.forEach(n=>n.read=true);save();updAuth()}
+
+/* ===== Help center & support tickets ===== */
+function renderHelp(){
+ $('#app').innerHTML=`<h2 style="margin-top:8px">Help Center</h2>
+ <div class="box"><h3 style="margin-top:0">Customer Care-এ মেসেজ করুন</h3><form class="f" onsubmit="newTicket(event)">
+ <label>নাম<input name="name" required value="${esc(me?.name||'')}"></label><label>মোবাইল<input name="phone" required value="${esc(me?.phone||'')}"></label>
+ <label>Order ID (যদি থাকে)<input name="orderId"></label>
+ <label>সমস্যা<select name="subject"><option>Order delay</option><option>Wrong / damaged product</option><option>Payment problem</option><option>Delivery issue</option><option>Other</option></select></label>
+ <label>বিস্তারিত<input name="text" required></label><button class="btn" style="padding:14px">Send message</button></form></div>
+ <div class="box"><h3 style="margin-top:0">আগের ticket দেখুন</h3><form class="f" onsubmit="findTicket(event)"><div class="two"><label>Ticket ID<input name="id" required></label><label>Mobile<input name="phone" required></label></div><div class="err" id="fe"></div><button class="btn sec">Check</button></form></div>`}
+function newTicket(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+ const t={id:'T'+Date.now().toString().slice(-5),userId:me?.id||'',name:f.name,phone:f.phone,orderId:f.orderId.trim(),subject:f.subject,status:'Open',msgs:[{from:'customer',name:f.name,text:f.text,t:new Date().toISOString()}]};
+ DB.tickets.unshift(t);notify(byRole('support','manager','admin'),'💬 New help request #'+t.id+' — '+t.subject+' ('+t.name+')');save();viewTicket(t.id);toast('Ticket ID: '+t.id+' (save rakhun)');e.target.reset()}
+function findTicket(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),d=x=>x.replace(/\D/g,'');
+ const t=DB.tickets.find(x=>x.id.toLowerCase()===f.id.trim().toLowerCase()&&d(x.phone)===d(f.phone));
+ t?viewTicket(t.id):$('#fe').textContent='Ticket পাওয়া যায়নি — ID ও মোবাইল নম্বর মিলিয়ে দেখুন'}
+function viewTicket(id){const t=DB.tickets.find(x=>x.id===id),staff=!!me&&me.role!=='customer';
+ modal(`<h3 style="margin-top:0">#${t.id} — ${esc(t.subject)}</h3><p class="mut">${esc(t.name)} · ${esc(t.phone)}${t.orderId?' · Order '+esc(t.orderId):''} <span class="tag">${t.status}</span></p>
+ ${t.msgs.map(m=>`<div style="margin:8px 0;padding:10px;border-radius:12px;background:${m.from==='customer'?'var(--soft)':'#e8f5e9'}"><small class="mut">${m.from==='customer'?'Customer':esc(m.name)+' (Support)'} · ${new Date(m.t).toLocaleString()}</small><br>${esc(m.text)}</div>`).join('')}
+ <form class="f" onsubmit="reply(event,'${id}',${staff})"><label>Reply<input name="text" required></label><button class="btn">Send</button></form>
+ ${staff?`<button class="btn sec" style="margin-top:10px" onclick="tStat('${id}')">Mark ${t.status==='Open'?'Resolved':'Open'}</button> `:''}<button class="btn sec" style="margin-top:10px" onclick="closeModal()">Close</button>`)}
+function reply(e,id,staff){e.preventDefault();const t=DB.tickets.find(x=>x.id===id),text=new FormData(e.target).get('text');
+ t.msgs.push({from:staff?me.id:'customer',name:staff?me.name:t.name,text,t:new Date().toISOString()});
+ if(!staff){t.status='Open';notify(byRole('support','manager'),'💬 Customer replied on ticket #'+id)}
+ save();viewTicket(id);if(S.view==='dash'&&S.tab==='support')tSupport()}
+function tStat(id){const t=DB.tickets.find(x=>x.id===id);t.status=t.status==='Open'?'Resolved':'Open';save();viewTicket(id);if(S.view==='dash'&&S.tab==='support')tSupport()}
+function tSupport(){
+ const staff=me.role!=='customer',ts=staff?DB.tickets:DB.tickets.filter(t=>t.userId===me.id);
+ $('#tab').innerHTML=(staff?'':'<button class="btn" onclick="go(\'help\')">+ New help request</button><div style="height:14px"></div>')+
+ (ts.map(t=>{const l=t.msgs[t.msgs.length-1];return`<div class="box"><div class="row"><b>#${t.id} · ${esc(t.subject)}</b><span class="tag">${t.status}</span></div><p style="margin:8px 0" class="mut">${esc(t.name)} · ${esc(t.phone)}${t.orderId?' · Order '+esc(t.orderId):''}</p><p style="margin:0 0 10px">${esc(l.text)}</p><button class="btn sm" onclick="viewTicket('${t.id}')">Open conversation</button></div>`}).join('')||'<div class="box mut">কোনো ticket নেই।</div>')}
+
+function tProducts(){
+ const own=me.role==='supplier'?DB.products.filter(p=>p.supplier===me.id):DB.products;
+ $('#tab').innerHTML=`<button class="btn" onclick="prodForm()">+ Add product</button><div class="box wrap" style="margin-top:14px"><table><tr><th></th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr>
+ ${own.map(p=>`<tr><td style="width:46px"><div style="width:40px;height:40px;overflow:hidden;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:26px;background:var(--soft)">${p.img?`<img src="${p.img}" style="width:100%;height:100%;object-fit:cover">`:esc(p.emoji)}</div></td><td>${esc(p.name)}</td><td>${esc(p.cat)}</td><td>${tk(p.price)}</td><td>${p.stock}</td><td style="white-space:nowrap"><button class="btn sm sec" onclick="prodForm('${p.id}')">Edit</button> <button class="btn sm red" onclick="delProd('${p.id}')">Del</button></td></tr>`).join('')}</table></div>`}
+function prodForm(id){const p=DB.products.find(x=>x.id===id)||{name:'',cat:CATS[0],price:'',stock:'',emoji:'📦'};
+ modal(`<h3 style="margin-top:0">${id?'Edit':'Add'} product</h3><form class="f" onsubmit="saveProd(event,'${id||''}')">
+ <label>Name<input name="name" required value="${esc(p.name)}"></label>
+ <label>Category<select name="cat">${CATS.map(c=>`<option ${c===p.cat?'selected':''}>${c}</option>`).join('')}</select></label>
+ <div class="two"><label>Price (৳)<input name="price" type="number" min="0" required value="${p.price}"></label><label>Stock<input name="stock" type="number" min="0" required value="${p.stock}"></label></div>
+ <label>Emoji / icon (photo না দিলে এটা দেখাবে)<input name="emoji" maxlength="4" value="${esc(p.emoji)}"></label>
+ <label>Product photo (optional)<input name="image" type="file" accept="image/*"></label>${p.img?`<img src="${p.img}" style="height:70px;border-radius:10px;align-self:flex-start">`:''}
+ <button class="btn">Save</button></form>`)}
+function resizeImg(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,420/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};im.src=r.result};r.readAsDataURL(file)})}
+async function saveProd(e,id){e.preventDefault();const f=Object.fromEntries(new FormData(e.target));f.price=+f.price;f.stock=+f.stock;
+ const file=f.image;delete f.image;if(file&&file.size)f.img=await resizeImg(file);
+ if(id)Object.assign(DB.products.find(x=>x.id===id),f);else DB.products.push({id:uid(),...f,supplier:me.role==='supplier'?me.id:''});
+ try{save()}catch(err){return toast('Storage full — ছোট ছবি দিন')}closeModal();tProducts()}
+function delProd(id){if(confirm('Delete this product?')){DB.products=DB.products.filter(p=>p.id!==id);save();tProducts()}}
+
+function tUsers(){
+ $('#tab').innerHTML=`<button class="btn" onclick="userForm()">+ Add user</button><div class="box wrap" style="margin-top:14px"><table><tr><th>Name</th><th>Username</th><th>Role</th><th>Salary</th><th>Area</th><th></th></tr>
+ ${DB.users.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.username)}</td><td><span class="tag">${ROLES[u.role]}</span></td><td>${u.salary?tk(u.salary):'-'}</td><td>${esc(u.area||'-')}</td><td style="white-space:nowrap"><button class="btn sm sec" onclick="userForm('${u.id}')">Edit</button> ${u.id==='u_admin'?'':`<button class="btn sm red" onclick="delUser('${u.id}')">Del</button>`}</td></tr>`).join('')}</table></div>`}
+function userForm(id){const u=DB.users.find(x=>x.id===id)||{name:'',username:'',role:'staff',salary:0,area:'',phone:''};
+ const locked=id==='u_admin';
+ modal(`<h3 style="margin-top:0">${id?'Edit':'Add'} user</h3><form class="f" onsubmit="saveUser(event,'${id||''}')">
+ <label>Name<input name="name" required value="${esc(u.name)}"></label>
+ <label>Username<input name="username" required value="${esc(u.username)}"></label>
+ <label>Password ${id?'(খালি রাখলে বদলাবে না)':''}<input name="pass" ${id?'':'required'} minlength="6" placeholder="${id?'নতুন password':'কমপক্ষে ৬ অক্ষর'}"></label>
+ <div class="two"><label>Role<select name="role" ${locked?'disabled':''} onchange="document.getElementById('ar').style.display=this.value==='delivery'?'flex':'none'">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}" ${k===u.role?'selected':''}>${v}</option>`).join('')}</select></label>
+ <label>Salary (৳/month)<input name="salary" type="number" min="0" value="${u.salary||0}"></label></div>
+ <label id="ar" style="display:${u.role==='delivery'?'flex':'none'}">Delivery area<input name="area" value="${esc(u.area)}" placeholder="যেমন: Barishal Sadar"></label>
+ <label>Phone<input name="phone" value="${esc(u.phone)}"></label>
+ <div class="err" id="ue"></div><button class="btn">Save</button></form>`)}
+function saveUser(e,id){e.preventDefault();const fd=new FormData(e.target),f=Object.fromEntries(fd);
+ if(DB.users.some(x=>x.id!==id&&x.username.toLowerCase()===f.username.trim().toLowerCase()))return $('#ue').textContent='Username আগেই আছে';
+ const data={name:f.name,username:f.username.trim(),salary:+f.salary||0,area:f.role==='delivery'||!f.role?(f.area||''):'',phone:f.phone||''};
+ if(f.role)data.role=f.role;
+ if(f.pass)data.pass=hash(f.pass);
+ if(id){Object.assign(DB.users.find(x=>x.id===id),data);if(me.id===id)me=DB.users.find(x=>x.id===id)}
+ else DB.users.push({id:uid(),role:'staff',...data});
+ save();closeModal();tUsers()}
+function delUser(id){if(confirm('Delete this user?')){DB.users=DB.users.filter(u=>u.id!==id);save();tUsers()}}
+
+function tFinance(){
+ const del=DB.orders.filter(o=>o.status==='Delivered'),rev=del.reduce((a,o)=>a+o.total,0);
+ const staff=DB.users.filter(u=>u.salary>0),sal=staff.reduce((a,u)=>a+u.salary,0);
+ $('#tab').innerHTML=`<div class="two"><div class="box"><div class="mut">Revenue (delivered)</div><h2 style="margin:4px 0">${tk(rev)}</h2></div><div class="box"><div class="mut">Monthly salary total</div><h2 style="margin:4px 0">${tk(sal)}</h2></div></div>
+ <div class="box"><b>Total orders:</b> ${DB.orders.length} · <b>Pending:</b> ${DB.orders.filter(o=>o.status==='Pending').length}</div>
+ <div class="box wrap"><b>Salary list</b><table>${staff.map(u=>`<tr><td>${esc(u.name)}</td><td>${ROLES[u.role]}</td><td>${tk(u.salary)}</td></tr>`).join('')||'<tr><td class="mut">কেউ নেই</td></tr>'}</table></div>`}
+
+/* ===== Admin overview ===== */
+function work(u){
+ const ts=DB.tasks.filter(t=>t.to===u.id),open=ts.filter(t=>t.status!=='Done').length,done=ts.length-open;
+ let w=`Tasks: ${open} open, ${done} done`;
+ if(u.role==='delivery'){const a=DB.orders.filter(o=>o.deliveryId===u.id);w+=`<br>Orders: ${a.length} assigned, ${a.filter(o=>o.status==='Delivered').length} delivered`}
+ else if(u.role==='supplier'){const ps=DB.products.filter(p=>p.supplier===u.id);let sold=0;DB.orders.forEach(o=>o.items.forEach(i=>{if(i.supplier===u.id&&o.status!=='Cancelled')sold+=i.qty}));w+=`<br>Products: ${ps.length}, units sold: ${sold}`}
+ else if(u.role==='storeman')w+=`<br>Orders packed: ${DB.orders.filter(o=>o.packedBy===u.id).length}`;
+ else if(u.role==='support')w+=`<br>Tickets replied: ${DB.tickets.filter(t=>t.msgs.some(m=>m.from===u.id)).length}`;
+ else if(['staff','manager','subadmin'].includes(u.role))w+=`<br>Orders handled: ${DB.orders.filter(o=>o.by===u.id).length}`;
+ return w}
+function tOverview(){
+ const os=DB.orders,live=os.filter(o=>o.status!=='Cancelled'),sales=live.reduce((a,o)=>a+o.total,0),rev=os.filter(o=>o.status==='Delivered').reduce((a,o)=>a+o.total,0);
+ const team=DB.users.filter(u=>u.role!=='customer'),sal=team.reduce((a,u)=>a+(u.salary||0),0);
+ const cnt=r=>DB.users.filter(u=>u.role===r).length;
+ const card=(l,v,sub)=>`<div class="box" style="margin:0"><div class="mut">${l}</div><h2 style="margin:4px 0">${v}</h2>${sub?`<small class="mut">${sub}</small>`:''}</div>`;
+ const dg=x=>String(x||'').replace(/\D/g,''),regC=DB.users.filter(u=>u.role==='customer'),regP=new Set(regC.map(u=>dg(u.phone)));
+ const guestC=new Set(os.filter(o=>!o.customerId&&!regP.has(dg(o.phone))).map(o=>dg(o.phone)));
+ $('#tab').innerHTML=`<div class="grid" style="margin-bottom:16px">${card('Total orders',os.length)}${card('Total customers',regC.length+guestC.size,'Registered '+regC.length+' · Guest '+guestC.size)}${card('Total sales',tk(sales))}${card('Delivered revenue',tk(rev))}${card('Pending orders',os.filter(o=>o.status==='Pending').length)}${card('Team members',team.length)}${card('Monthly salary',tk(sal))}${card('Products',DB.products.length)}${card('Open tasks',DB.tasks.filter(t=>t.status!=='Done').length)}${card('Open tickets',DB.tickets.filter(t=>t.status==='Open').length)}${card('Cash not yet confirmed',tk(DB.orders.filter(o=>o.pay==='collected'||o.pay==='deposit_pending').reduce((a,o)=>a+o.total,0)))}</div>
+ <div class="box"><b>Panels / accounts</b><p style="margin:8px 0">${Object.keys(ROLES).map(r=>`<span class="tag" style="margin:2px">${ROLES[r]}: ${cnt(r)}</span>`).join(' ')}</p></div>
+ <div class="box wrap"><b>Team, salary & work</b><table><tr><th>Name</th><th>Role</th><th>Salary</th><th>Work</th><th></th></tr>
+ ${team.map(u=>`<tr><td>${esc(u.name)}<br><small class="mut">${esc(u.username)}${u.area?' · '+esc(u.area):''}</small></td><td><span class="tag">${ROLES[u.role]}</span></td><td>${u.salary?tk(u.salary):'-'}</td><td>${work(u)}</td><td><button class="btn sm sec" onclick="member('${u.id}')">Details</button></td></tr>`).join('')}</table></div>`}
+function member(id){const u=DB.users.find(x=>x.id===id),ts=DB.tasks.filter(t=>t.to===id);
+ modal(`<h3 style="margin-top:0">${esc(u.name)}</h3><p><span class="tag">${ROLES[u.role]}</span> Salary: ${u.salary?tk(u.salary):'-'}${u.area?' · Area: '+esc(u.area):''}${u.phone?'<br>Phone: '+esc(u.phone):''}</p><p>${work(u)}</p>
+ <b>Assigned tasks</b>${ts.map(t=>`<div class="box" style="margin:8px 0;padding:12px"><b>${esc(t.title)}</b> <span class="tag">${t.status}</span><br><small class="mut">${esc(t.details||'')}${t.due?' · Due '+esc(t.due):''}</small></div>`).join('')||'<p class="mut">কোনো task নেই।</p>'}
+ <button class="btn sec" onclick="closeModal()">Close</button>`)}
+
+/* ===== Tasks ===== */
+const TSTAT=['To do','In progress','Done'];
+const canAssign=()=>['admin','subadmin','manager'].includes(me.role);
+function tTasks(){
+ const ts=canAssign()?DB.tasks:DB.tasks.filter(t=>t.to===me.id),nm=id=>{const u=DB.users.find(x=>x.id===id);return u?esc(u.name)+' ('+ROLES[u.role]+')':'-'};
+ $('#tab').innerHTML=(canAssign()?'<button class="btn" onclick="taskForm()">+ Assign task</button><div style="height:14px"></div>':'')+
+ (ts.map(t=>`<div class="box"><div class="row"><b>${esc(t.title)}</b><span class="tag">${t.status}</span></div>
+ <p style="margin:8px 0">${esc(t.details||'')}</p><small class="mut">${canAssign()?'To: '+nm(t.to)+' · ':''}${t.due?'Due '+esc(t.due)+' · ':''}By ${nm(t.by)}</small>
+ <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">${t.to===me.id?TSTAT.filter(s=>s!==t.status).map(s=>`<button class="btn sm sec" onclick="setT('${t.id}','${s}')">${s}</button>`).join(''):''}${canAssign()?`<button class="btn sm red" onclick="delT('${t.id}')">Delete</button>`:''}</div></div>`).join('')||'<div class="box mut">কোনো task নেই।</div>')}
+function taskForm(){const us=DB.users.filter(u=>u.role!=='customer');
+ modal(`<h3 style="margin-top:0">Assign task</h3><form class="f" onsubmit="saveTask(event)"><label>Assign to<select name="to">${us.map(u=>`<option value="${u.id}">${esc(u.name)} — ${ROLES[u.role]}</option>`).join('')}</select></label>
+ <label>Task<input name="title" required></label><label>Details<input name="details"></label><label>Due date<input name="due" type="date"></label><button class="btn">Assign</button></form>`)}
+function saveTask(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target));DB.tasks.unshift({id:uid(),...f,status:'To do',by:me.id,date:new Date().toISOString()});save();closeModal();tTasks()}
+function setT(id,s){DB.tasks.find(t=>t.id===id).status=s;save();tTasks()}
+function delT(id){if(confirm('Delete this task?')){DB.tasks=DB.tasks.filter(t=>t.id!==id);save();tTasks()}}
+
+function tAccount(){
+ $('#tab').innerHTML=`<div class="box"><h3 style="margin-top:0">Change my password</h3><form class="f" onsubmit="chgPass(event)"><label>Current password<input name="o" type="password" required></label><label>New password<input name="n" type="password" minlength="6" required></label><div class="err" id="pe"></div><button class="btn">Update password</button></form></div>
+ ${me.role==='admin'?'<div class="box"><b>Backup:</b> <button class="btn sm sec" onclick="exportDB()">Download data</button> <button class="btn sm red" onclick="resetDemo()">Reset to demo data</button></div>':''}`}
+function chgPass(e){e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+ if(me.pass!==hash(f.o))return $('#pe').textContent='Current password ভুল';
+ me.pass=hash(f.n);save();e.target.reset();toast('Password বদলানো হয়েছে')}
+function resetDemo(){if(!confirm('সব data মুছে demo data (presentation এর মতো) আবার বসানো হবে। নিশ্চিত?'))return;
+ DB=seed();DB.tasks=[];DB.notifs=[];DB.tickets=[];[...MORE,...MORE2].forEach(m=>DB.products.push(m));DB.ver=3;demoData();DB.demo=1;save();cart=[];saveCart();
+ me=DB.users.find(u=>u.id==='u_admin');localStorage.setItem('bu_sess',me.id);S.tab='overview';render();toast('Demo data বসানো হয়েছে')}
+function exportDB(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(DB,null,1)],{type:'application/json'}));a.download='bu-marketplace-data.json';a.click()}
+
+/* ===== Demo data (accounts, orders, tasks, tickets) ===== */
+function demoData(){
+ if(DB.users.some(u=>u.username==='karim'))return;
+ const mk=(n,u,r,pw,sal,area,ph)=>{const x={id:uid(),name:n,username:u,pass:hash(pw),role:r,salary:sal,area:area||'',phone:ph||''};DB.users.push(x);return x};
+ mk('Imran Hasan','imran','subadmin','Sub@123',45000,'','01711000001');
+ const karim=mk('Karim Hossain','karim','manager','Manager@123',40000,'','01711000002');
+ const nus=mk('Nusrat Jahan','nusrat','staff','Staff@123',25000,'','01711000003');
+ const raf=mk('Rafiq Mia','rafiq','storeman','Store@123',20000,'','01711000004');
+ const sab=mk('Sabbir Ahmed','sabbir','delivery','Deliver@123',15000,'Barishal Sadar','01711000005');
+ const jah=mk('Jahid Khan','jahid','delivery','Deliver@123',15000,'Bakerganj','01711000006');
+ const tan=mk('Tania Akter','tania','finance','Accounts@123',30000,'','01711000007');
+ const mim=mk('Mim Sultana','mim','support','Care@123',22000,'','01711000008');
+ const sup=mk('Rahman Traders','rahman','supplier','Supplier@123',0,'','01711000009');
+ const an=mk('Anika Rahman','anika','customer','Customer@123',0,'','01712345678');
+ ['p1','p9','p10'].forEach(id=>{const q=DB.products.find(x=>x.id===id);if(q)q.supplier=sup.id});
+ const ago=d=>new Date(Date.now()-d*864e5).toISOString();
+ const mkO=(items,name,area,status,dm,pay,cust,steps,d)=>{const its=items.map(([id,q])=>{const q2=DB.products.find(x=>x.id===id);return{id,name:q2.name,price:q2.price,qty:q,supplier:q2.supplier||''}});
+  const o={id:'BU'+(1000100+DB.orders.length*137),customerId:cust||'',name,phone:'017'+(10000000+DB.orders.length*7919),area,address:'House 12, Road 3, '+area,items:its,total:its.reduce((a,i)=>a+i.price*i.qty,0),status,deliveryId:dm||'',date:ago(d),log:[]};
+  if(pay)o.pay=pay;steps.forEach(([by,t])=>o.log.push({t:ago(d),by,text:t}));DB.orders.unshift(o);return o};
+ const S1=[[name=>name,'Order placed by customer (Cash on delivery)']];
+ const L1=n=>[[n,'Order placed by customer (Cash on delivery)']],ap=[['Karim Hossain','Approved']],ac=n=>[[n,'Accepted for delivery']],pk=[['Rafiq Mia','Packed, ready for pickup']],pu=n=>[[n,'Picked up from store, out for delivery']];
+ mkO([['p2',1]],'Shuvo Das','Barishal Sadar','Delivered',sab.id,'deposited','',[...L1('Shuvo Das'),...ap,...ac('Sabbir Ahmed'),...pk,...pu('Sabbir Ahmed'),['Sabbir Ahmed','Delivered. Cash '+tk(1500)+' collected'],['Sabbir Ahmed','Cash deposit submitted'],['Tania Akter','Cash receipt confirmed']],6);
+ mkO([['p5',2],['p3',1]],'Mitu Akter','Bakerganj','Delivered',jah.id,'deposit_pending','',[...L1('Mitu Akter'),...ap,...ac('Jahid Khan'),...pk,...pu('Jahid Khan'),['Jahid Khan','Delivered. Cash collected'],['Jahid Khan','Cash deposit submitted']],4);
+ mkO([['p6',1]],'Arif Hossain','Barishal Sadar','Delivered',sab.id,'collected','',[...L1('Arif Hossain'),...ap,...ac('Sabbir Ahmed'),...pk,...pu('Sabbir Ahmed'),['Sabbir Ahmed','Delivered. Cash collected']],3);
+ mkO([['p1',1],['p7',2]],'Anika Rahman','Barishal Sadar','Out for delivery',sab.id,'',an.id,[...L1('Anika Rahman'),...ap,...ac('Sabbir Ahmed'),...pk,...pu('Sabbir Ahmed')],2);
+ mkO([['p4',1]],'Tuhin Ali','Barishal Sadar','Packed',sab.id,'','',[...L1('Tuhin Ali'),...ap,...ac('Sabbir Ahmed'),...pk],1);
+ mkO([['p8',1],['p9',1]],'Sumi Begum','Barishal Sadar','Approved','','',an.id,[...L1('Sumi Begum'),...ap],0.5);
+ mkO([['p10',1],['p12',1],['p20',2]],'Rashed Khan','Barishal Sadar','Pending','','','',L1('Rashed Khan'),0.1);
+ DB.tasks.push({id:uid(),title:'Verify stock of electronics',details:'Count and update stock list',to:nus.id,due:'2026-12-10',status:'In progress',by:'u_admin',date:ago(1)},{id:uid(),title:'Prepare weekly sales report',details:'Delivered orders summary',to:tan.id,due:'2026-12-12',status:'To do',by:karim.id,date:ago(1)},{id:uid(),title:'Pack offer boxes',details:'Home & Living category',to:raf.id,due:'2026-12-09',status:'Done',by:karim.id,date:ago(2)});
+ const t1={id:'T10231',userId:an.id,name:'Anika Rahman',phone:'01712345678',orderId:'',subject:'Order delay',status:'Open',msgs:[{from:'customer',name:'Anika Rahman',text:'My order has not arrived yet, please check.',t:ago(1)},{from:mim.id,name:'Mim Sultana',text:'Your order is out for delivery. It will arrive today.',t:ago(0.5)}]};
+ const t2={id:'T10232',userId:'',name:'Mitu Akter',phone:'01798765432',orderId:'',subject:'Wrong / damaged product',status:'Open',msgs:[{from:'customer',name:'Mitu Akter',text:'Received a damaged phone case, please replace.',t:ago(0.3)}]};
+ DB.tickets.unshift(t2,t1);
+ notify(byRole('admin','manager','staff','subadmin'),'🆕 New order — Rashed Khan, Barishal Sadar');
+ notify(byRole('storeman'),'Order for Sumi Begum approved — pack করুন');notify(byRole('delivery'),'📦 New approved order — Barishal Sadar. Accept করুন।');
+ notify(byRole('admin','manager','finance'),'🏦 Jahid Khan deposited cash — confirm করুন');notify(byRole('support'),'💬 New help request #T10232 — Wrong / damaged product');
+ save()}
+if(!DB.demo){demoData();DB.demo=1;save()}
+
+render();
+</script>
+</body>
+</html>
